@@ -16,29 +16,23 @@ app.get("/logo", async (req, res) => {
   }
 
   try {
-    // Obter o HTML
     const { data } = await axios.get(url, {
       headers: { "User-Agent": "LogoScraper/1.0" },
       timeout: 5000,
     });
 
-    // Fazer parse do HTML
     const $ = cheerio.load(data);
 
-    // Procurar possíveis logos
     const candidates = [];
 
-    // <link rel="icon"> e semelhantes
     $('link[rel*="icon"]').each((i, el) => {
       const href = $(el).attr("href");
       if (href) candidates.push(new URL(href, url).href);
     });
 
-    // Meta OG image
     const og = $('meta[property="og:image"]').attr("content");
     if (og) candidates.push(new URL(og, url).href);
 
-    // Img com “logo” no nome/classe
     $("img").each((i, el) => {
       const src = $(el).attr("src");
       const alt = $(el).attr("alt") || "";
@@ -48,10 +42,8 @@ app.get("/logo", async (req, res) => {
       }
     });
 
-    // Fallback para favicon.ico
     candidates.push(new URL("/favicon.ico", url).href);
 
-    // Escolher o primeiro válido
     const logoUrl = candidates[0];
     res.json({ logo: logoUrl });
   } catch (err) {
